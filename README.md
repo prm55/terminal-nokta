@@ -48,7 +48,7 @@
       Yeni Yıl Sürpriz Eşleşmesi
     </h1>
     <p id="header-subtitle" class="text-slate-300 text-sm mt-2 max-w-md mx-auto">
-      Kimin kime çıkacağını kimse bilmeden, gizli linklerle adil çekiliş.
+      Kimin kime çıkacağını kimse bilmeden, canlı hediye notlarıyla adil çekiliş.
     </p>
   </header>
 
@@ -84,7 +84,6 @@
           </button>
         </div>
 
-        <!-- İsteğe Bağlı Toplu İsim Yapıştırma Alanı -->
         <div id="bulk-box" class="hidden mb-3 p-3.5 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
           <p class="text-xs text-slate-300">İsimleri her satıra bir kişi gelecek şekilde alt alta yapıştırın:</p>
           <textarea id="bulk-textarea" rows="4"
@@ -127,7 +126,7 @@
 
       <div id="setup-error" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-3 text-xs text-rose-200"></div>
 
-      <button type="button" onclick="generateDraw()"
+      <button type="button" id="generate-btn" onclick="generateDraw()"
         class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold text-base shadow-lg transition cursor-pointer">
         🎁 Çekilişi Yap ve Linkleri Oluştur
       </button>
@@ -138,7 +137,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
         <div>
           <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-1">
-            ✓ Eşleşmeler Gizli Olarak Hazırlandı
+            ✓ Eşleşmeler ve Canlı Not Odası Hazır
           </span>
           <h2 id="result-draw-title" class="font-serif-title text-2xl font-bold text-white"></h2>
           <p id="result-draw-budget" class="text-xs text-amber-300 mt-0.5"></p>
@@ -150,13 +149,13 @@
       </div>
 
       <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 p-3.5 text-xs text-amber-100 leading-relaxed">
-        <strong>Nasıl Gönderilir?</strong> Her ismin yanındaki <strong>WhatsApp</strong> butonuna basarak kişiye özel linkini gönderin. Kimin kime çıktığı burada gizlidir.
+        <strong>Nasıl Çalışır?</strong> Her ismin yanındaki <strong>WhatsApp</strong> butonuna basarak kişiye özel linkini gönderin. Katılımcılar kendi sayfalarına hediye notu yazdığında, kendilerine hediye alacak kişi kendi linkini açtığında bu notu otomatik görür.
       </div>
 
       <div id="participant-links-container" class="space-y-3"></div>
     </section>
 
-    <!-- 3. KATILIMCI ZARF & HEDİYE NOTU EKRANI -->
+    <!-- 3. KATILIMCI ZARF & CANLI HEDİYE NOTU EKRANI -->
     <section id="participant-view" class="hidden glass-card rounded-2xl p-6 sm:p-8 space-y-6">
       <div class="text-center space-y-2">
         <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
@@ -171,7 +170,7 @@
       <div id="envelope-closed" class="py-8 px-4 rounded-2xl bg-slate-900 border border-amber-500/30 text-center space-y-4">
         <div class="text-5xl">✉️</div>
         <p class="text-sm text-slate-300 max-w-xs mx-auto">
-          Hediye alacağın kişiyi görmek için zarfına dokun.
+          Hediye alacağın kişiyi ve varsa bıraktığı hediye notunu görmek için zarfına dokun.
         </p>
         <button type="button" onclick="openEnvelope()"
           class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-sm sm:text-base hover:from-amber-400 hover:to-yellow-400 cursor-pointer">
@@ -180,33 +179,44 @@
       </div>
 
       <div id="envelope-opened" class="hidden space-y-5">
-        <div class="p-6 rounded-2xl bg-gradient-to-b from-amber-500/20 to-slate-900 border border-amber-400/40 text-center space-y-2">
+        <!-- Eşleşilen Kişi ve Onun Yazdığı Hediye Notu -->
+        <div class="p-6 rounded-2xl bg-gradient-to-b from-amber-500/20 to-slate-900 border border-amber-400/40 text-center space-y-3">
           <p class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Hediye Alacağın Şanslı Kişi</p>
           <div id="target-name" class="font-serif-title text-3xl sm:text-4xl font-bold text-white py-1"></div>
-          <p class="text-xs text-slate-300">Sürprizin bozulmaması için kimseye söyleme! 🤫</p>
+
+          <!-- Karşı Tarafın Not Kutusu -->
+          <div class="mt-3 p-4 rounded-xl bg-slate-950/80 border border-amber-400/30 text-left space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300">🎁 <span id="target-note-owner"></span> Kişisinin Hediye İpucu:</span>
+              <button type="button" onclick="refreshNotesFromCloud(true)" class="text-[11px] text-slate-300 hover:text-amber-300 underline cursor-pointer">
+                🔄 Yenile
+              </button>
+            </div>
+            <p id="target-gift-note-display" class="text-sm text-slate-200 italic leading-relaxed">
+              Yükleniyor...
+            </p>
+          </div>
+
+          <p class="text-xs text-slate-400 pt-1">Sürprizin bozulmaması için kimseye söyleme! 🤫</p>
         </div>
 
+        <!-- Kullanıcının Kendi Hediye İpucunu Yazacağı Alan -->
         <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-amber-300">📝 Senin Hediye İpucun / İstek Notun</h3>
-            <span id="note-saved-badge" class="hidden text-xs text-emerald-400 font-medium">✓ Kaydedildi</span>
+            <h3 class="text-sm font-bold text-emerald-300">📝 Senin Hediye İpucun (Sana Alacak Kişi Görür)</h3>
+            <span id="note-saved-badge" class="hidden text-xs text-emerald-400 font-medium">✓ Canlı Kaydedildi</span>
           </div>
           <p class="text-xs text-slate-400">
-            Sana hediye alacak kişiye ipucu vermek istersen aşağıya yazıp grupta paylaşabilirsin:
+            Buraya yazdığın not kaydedildiğinde, sana hediye alacak kişi kendi zarfını açtığında bu notu otomatik görecek:
           </p>
           <textarea id="my-gift-note" rows="3"
             class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
-            placeholder="Örn: Kahve kupalarını çok severim, M beden giyiyorum..."></textarea>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <button type="button" onclick="saveNote()"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">
-              💾 Notumu Kaydet
-            </button>
-            <button type="button" onclick="shareNoteWa()"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs sm:text-sm font-semibold cursor-pointer">
-              📲 Notumu WhatsApp'ta Paylaş
-            </button>
-          </div>
+            placeholder="Örn: Kahve kupalarını çok severim, M beden giyiyorum, kitaplara bayılırım..."></textarea>
+          <button type="button" id="save-note-btn" onclick="saveNoteToCloud()"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer transition">
+            💾 Notumu Kaydet ve Karşı Tarafa Göster
+          </button>
+          <p id="cloud-warning" class="hidden text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5"></p>
         </div>
       </div>
 
@@ -239,6 +249,65 @@
     var participants = ['', '', ''];
     var restrictions = [];
     var currentInviteData = null;
+
+    // --- ÜCRETSİZ ORTAK BULUT NOT SERVİSİ (JSONBlob REST API) ---
+    async function createCloudRoom(namesList) {
+      var initialNotes = {};
+      namesList.forEach(function (n) { initialNotes[n] = ''; });
+      try {
+        var res = await fetch('https://jsonblob.com/api/jsonBlob', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ notes: initialNotes })
+        });
+        if (!res.ok) return null;
+        var loc = res.headers.get('Location') || res.headers.get('X-jsonblob');
+        if (!loc) return null;
+        var parts = loc.split('/');
+        return parts[parts.length - 1];
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function fetchCloudNotes(roomId) {
+      if (!roomId) return null;
+      try {
+        var res = await fetch('https://jsonblob.com/api/jsonBlob/' + roomId + '?t=' + Date.now(), {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) return null;
+        var data = await res.json();
+        return data && data.notes ? data.notes : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function updateCloudNote(roomId, personName, noteText) {
+      if (!roomId) return false;
+      try {
+        var currentNotes = await fetchCloudNotes(roomId);
+        if (!currentNotes) currentNotes = {};
+        currentNotes[personName] = noteText;
+
+        var res = await fetch('https://jsonblob.com/api/jsonBlob/' + roomId, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ notes: currentNotes })
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
 
     function encodeHex(obj) {
       var json = JSON.stringify(obj);
@@ -446,7 +515,7 @@
       errEl.classList.remove('hidden');
     }
 
-    function generateDraw() {
+    async function generateDraw() {
       document.getElementById('setup-error').classList.add('hidden');
       var cleaned = participants.map(function (p) { return p.trim(); });
 
@@ -476,6 +545,15 @@
         return;
       }
 
+      var genBtn = document.getElementById('generate-btn');
+      genBtn.disabled = true;
+      genBtn.textContent = '⏳ Eşleşmeler ve Canlı Not Odası Hazırlanıyor...';
+
+      var roomId = await createCloudRoom(cleaned);
+
+      genBtn.disabled = false;
+      genBtn.textContent = '🎁 Çekilişi Yap ve Linkleri Oluştur';
+
       var title = document.getElementById('draw-title').value.trim() || 'Yılbaşı Hediye Çekilişi';
       var budget = document.getElementById('draw-budget').value.trim();
       var baseUrl = getBaseUrl();
@@ -486,7 +564,8 @@
           t: title,
           b: budget,
           g: giverName,
-          r: receiverName
+          r: receiverName,
+          m: roomId || ''
         });
         return {
           giverName: giverName,
@@ -530,7 +609,7 @@
         };
 
         var waBtn = document.createElement('a');
-        var waMessage = item.inviteUrl + '\n\n🎄 Merhaba ' + item.giverName + '! "' + title + '" için sana özel çekiliş zarfın hazır. Yukarıdaki linke tıklayıp kime hediye alacağını görebilirsin.';
+        var waMessage = item.inviteUrl + '\n\n🎄 Merhaba ' + item.giverName + '! "' + title + '" için sana özel çekiliş zarfın hazır. Yukarıdaki linke tıklayıp kime hediye alacağını görebilir ve hediye ipucu bırakabilirsin.';
         waBtn.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(waMessage);
         waBtn.target = '_blank';
         waBtn.rel = 'noopener noreferrer';
@@ -550,30 +629,73 @@
       document.getElementById('setup-view').classList.remove('hidden');
     }
 
+    async function refreshNotesFromCloud(isManual) {
+      if (!currentInviteData) return;
+      var displayEl = document.getElementById('target-gift-note-display');
+      if (isManual) displayEl.textContent = 'Kontrol ediliyor...';
+
+      if (!currentInviteData.m) {
+        displayEl.textContent = 'Henüz not eklenmemiş.';
+        return;
+      }
+
+      var notes = await fetchCloudNotes(currentInviteData.m);
+      if (notes) {
+        // Karşı tarafın (hediye alacağımız kişinin) yazdığı notu göster
+        var targetNote = notes[currentInviteData.r];
+        if (targetNote && targetNote.trim().length > 0) {
+          displayEl.textContent = '"' + targetNote.trim() + '"';
+          displayEl.classList.remove('italic', 'text-slate-400');
+          displayEl.classList.add('text-white', 'font-medium');
+        } else {
+          displayEl.textContent = currentInviteData.r + ' henüz bir hediye ipucu yazmadı. Daha sonra tekrar kontrol edebilirsin.';
+          displayEl.classList.add('italic', 'text-slate-400');
+          displayEl.classList.remove('text-white', 'font-medium');
+        }
+
+        // Kullanıcının kendi daha önce buluta kaydettiği not varsa kutuya doldur
+        var myCloudNote = notes[currentInviteData.g];
+        var myInput = document.getElementById('my-gift-note');
+        if (myCloudNote && !myInput.value) {
+          myInput.value = myCloudNote;
+        }
+      } else {
+        displayEl.textContent = 'Not bilgisi şu an alınamadı, tekrar yenilemeyi deneyin.';
+      }
+    }
+
     function openEnvelope() {
       document.getElementById('envelope-closed').classList.add('hidden');
       document.getElementById('envelope-opened').classList.remove('hidden');
+      refreshNotesFromCloud(false);
     }
 
-    function saveNote() {
-      if (!currentInviteData) return;
-      var key = 'yilbasi_note_' + currentInviteData.t + '_' + currentInviteData.g;
-      localStorage.setItem(key, document.getElementById('my-gift-note').value.trim());
-      var badge = document.getElementById('note-saved-badge');
-      badge.classList.remove('hidden');
-      setTimeout(function () { badge.classList.add('hidden'); }, 2500);
-    }
-
-    function shareNoteWa() {
+    async function saveNoteToCloud() {
       if (!currentInviteData) return;
       var noteText = document.getElementById('my-gift-note').value.trim();
-      if (!noteText) {
-        alert('Önce kutucuğa hediye ipucu veya notunuzu yazın.');
-        return;
+      var saveBtn = document.getElementById('save-note-btn');
+      var badge = document.getElementById('note-saved-badge');
+      var warn = document.getElementById('cloud-warning');
+
+      var localKey = 'yilbasi_note_' + currentInviteData.t + '_' + currentInviteData.g;
+      localStorage.setItem(localKey, noteText);
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = '⏳ Kaydediliyor...';
+      warn.classList.add('hidden');
+
+      var ok = await updateCloudNote(currentInviteData.m, currentInviteData.g, noteText);
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = '💾 Notumu Kaydet ve Karşı Tarafa Göster';
+
+      if (ok) {
+        badge.classList.remove('hidden');
+        setTimeout(function () { badge.classList.add('hidden'); }, 3000);
+      } else {
+        warn.textContent = 'İnternet bağlantısı nedeniyle bulut senkronizasyonu gecikti, lütfen birkaç saniye sonra tekrar kaydet butonuna basın.';
+        warn.classList.remove('hidden');
       }
-      saveNote();
-      var msg = '🎁 *' + currentInviteData.g + '* yılbaşı çekilişi için hediye ipucu bıraktı:\n\n"' + noteText + '"';
-      window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
     }
 
     function goHome(e) {
@@ -597,6 +719,7 @@
       document.getElementById('viewer-name').textContent = data.g;
       document.getElementById('viewer-draw-meta').textContent = data.b ? ('📌 ' + data.b) : 'Yeni yıl sürprizin hazır!';
       document.getElementById('target-name').textContent = data.r;
+      document.getElementById('target-note-owner').textContent = data.r;
 
       var key = 'yilbasi_note_' + data.t + '_' + data.g;
       var existingNote = localStorage.getItem(key);
